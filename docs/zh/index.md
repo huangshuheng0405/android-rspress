@@ -3,9 +3,9 @@ description: Rspress 入门模板首页，包含指南、MDX、搜索、AI、SSG
 pageType: home
 
 hero:
-  name: 我的站点
-  text: 一个很酷的网站！
-  tagline: 这是网站的副标题
+  name: Esther
+  text: 
+  tagline: Android + Kotlin
   actions:
     - theme: brand
       text: 快速开始

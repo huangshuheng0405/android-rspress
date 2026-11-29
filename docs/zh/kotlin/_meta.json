@@ -6,6 +6,11 @@
     },
     {
         "type": "file",
+        "name": "basic",
+        "label": "Basic"
+    },
+    {
+        "type": "file",
         "name": "flow",
         "label": "Flow"
     },
@@ -18,5 +23,10 @@
         "type": "file",
         "name": "coroutineScope",
         "label": "CoroutineScope"
+    },
+    {
+        "type": "file",
+        "name": "propertyDelegation",
+        "label": "Property Delegation"
     }
 ]

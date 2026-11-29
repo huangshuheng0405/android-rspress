@@ -5,9 +5,7 @@ import remarkMath from 'remark-math';
 
 export default defineConfig({
   root: path.join(__dirname, 'docs'),
-  title: 'My Site',
-  description: 'A multilingual Rspress documentation site.',
-  lang: 'en',
+  lang: 'zh',
   icon: '/rspress-icon.png',
   logo: {
     light: '/rspress-light-logo.png',
