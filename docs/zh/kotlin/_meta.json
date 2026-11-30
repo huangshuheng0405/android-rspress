@@ -28,5 +28,15 @@
         "type": "file",
         "name": "propertyDelegation",
         "label": "Property Delegation"
+    },
+    {
+        "type": "file",
+        "name": "oop",
+        "label": "OOP"
+    },
+    {
+        "type": "file",
+        "name": "function",
+        "label": "Function"
     }
 ]

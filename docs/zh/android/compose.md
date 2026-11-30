@@ -215,3 +215,7 @@ Button(onClick = {
 ```
 
 点击事件里启动协程用这个，它的生命周期和 Composable 绑定。
+
+## State Hoisting
+
+状态提升、状态容器、`derivedStateOf` 等状态管理的内容已整理到 [State](./state.md) 页面。

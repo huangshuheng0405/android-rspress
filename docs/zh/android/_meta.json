@@ -38,5 +38,10 @@
     "type": "file",
     "name": "retrofit",
     "label": "Retrofit"
+  },
+  {
+    "type": "file",
+    "name": "state",
+    "label": "State"
   }
 ]
