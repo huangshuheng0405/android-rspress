@@ -11,8 +11,28 @@
   },
   {
     "type": "file",
+    "name": "material3",
+    "label": "Material 3"
+  },
+  {
+    "type": "file",
+    "name": "sideEffect",
+    "label": "Side Effect"
+  },
+  {
+    "type": "file",
     "name": "viewModel",
     "label": "ViewModel"
+  },
+  {
+    "type": "file",
+    "name": "repository",
+    "label": "Repository"
+  },
+  {
+    "type": "file",
+    "name": "hilt",
+    "label": "Hilt"
   },
   {
     "type": "file",

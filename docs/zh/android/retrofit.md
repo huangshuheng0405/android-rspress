@@ -110,20 +110,142 @@ suspend fun upload(
 @GET("notes") fun getNotesCall(): Call<List<NoteDto>>
 ```
 
+## 创建实例
+
+接口只是声明，真正干活的是 `Retrofit` 实例。一个能用的最小组合由三部分组成：**OkHttpClient**（真正发请求）、**Json/Converter**（对象和 JSON 互转）、**baseUrl**。
+
+```kotlin
+val json = Json {
+    ignoreUnknownKeys = true      // 服务器加字段不会崩
+    coerceInputValues = true
+}
+
+val client = OkHttpClient.Builder()
+    .connectTimeout(15, TimeUnit.SECONDS)
+    .readTimeout(30, TimeUnit.SECONDS)
+    .writeTimeout(30, TimeUnit.SECONDS)
+    .build()
+
+val retrofit = Retrofit.Builder()
+    .baseUrl("https://api.example.com/")     // 必须以 / 结尾
+    .client(client)
+    .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    .build()
+
+// 动态代理生成接口实现
+val noteApi: NoteApi = retrofit.create(NoteApi::class.java)
+```
+
+四行配置各自的作用：
+
+| 配置                  | 说明                                                | 漏了会怎样                                                                   |
+| --------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `baseUrl`             | 所有相对路径的前缀，**必须以 `/` 结尾**             | 路径拼错，404；不以 `/` 结尾直接抛 `IllegalArgumentException`                |
+| `client`              | 真正发请求的 OkHttpClient，超时、拦截器都挂在它身上 | 不传也能跑，但用的是 Retrofit 内部的默认实例，加不了拦截器，也共享不了连接池 |
+| `addConverterFactory` | 决定请求体怎么序列化、响应体怎么反序列化            | 抛 `Unable to create converter for class ...`                                |
+| `create()`            | 用动态代理生成接口实现                              | —                                                                            |
+
+`create()` 本身很轻，但接口实例应该缓存（下面单例里用 `by lazy`），没必要每次调用都重建。
+
+### 单例写法
+
+`OkHttpClient` 和 `Retrofit` **必须全局唯一**：每个 `OkHttpClient` 都有自己的连接池和线程池，重复创建等于每次都重新握手。
+
+```kotlin
+object ApiClient {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .apply {
+            if (BuildConfig.DEBUG) {
+                addInterceptor(HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BODY
+                })
+            }
+        }
+        .build()
+
+    private val retrofit = Retrofit.Builder()
+        .baseUrl(BuildConfig.BASE_URL)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    val noteApi: NoteApi by lazy { retrofit.create(NoteApi::class.java) }
+}
+```
+
+### Hilt 写法
+
+项目用了 Hilt 就别自己写单例，交给容器：
+
+```kotlin
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides @Singleton
+    fun provideJson(): Json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
+
+    @Provides @Singleton
+    fun provideOkHttp(): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+
+    @Provides @Singleton
+    fun provideRetrofit(client: OkHttpClient, json: Json): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+
+    @Provides @Singleton
+    fun provideNoteApi(retrofit: Retrofit): NoteApi = retrofit.create(NoteApi::class.java)
+}
+```
+
+`@Singleton` 保证整个 App 只创建一次；`provideRetrofit` 的参数由 Hilt 自动注入，所以 `client` 和 `json` 也是同一份。
+
+### 几个容易忽略的配置
+
+```kotlin
+Retrofit.Builder()
+    .baseUrl(...)
+    .client(client)
+    .addConverterFactory(...)
+    .addCallAdapterFactory(...)   // 要让接口直接返回 Flow，需要额外的 CallAdapter
+    .validateEagerly(BuildConfig.DEBUG)   // 提前校验所有接口注解，错误在启动时暴露而不是运行时
+    .build()
+```
+
+- **返回 `Flow`** 不是 Retrofit 原生能力，`suspend` 才是。要 `fun observe(): Flow<T>` 得加 `retrofit2-kotlinx-coroutines` 之类的 CallAdapter，或者干脆在 Repository 里用 `flow { emit(api.get()) }` 包一层——后者更简单。
+- **`validateEagerly(true)`** 建议只在 Debug 开：它会在创建时把所有接口方法解析一遍，注解写错能立刻发现，代价是稍微多一点启动时间。
+- **超时、拦截器都配在 `OkHttpClient` 上**，不是 `Retrofit` 上。这是最容易搞混的地方。
+
 ## Converter
 
 负责对象$\leftrightarrow$HTTP请求/响应体
 
 可用转换器
 
-| 转换器                   | 说明                                                         |
-| ------------------------ | ------------------------------------------------------------ |
-| **Kotlin Serialization** | 官方推荐给 Kotlin 项目,编译期生成序列化代码,无反射           |
-| **Moshi**                | Square 出品,对 Kotlin 支持好(配合 codegen)                   |
+| 转换器                   | 说明                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| **Kotlin Serialization** | 官方推荐给 Kotlin 项目,编译期生成序列化代码,无反射                              |
+| **Moshi**                | Square 出品,对 Kotlin 支持好(配合 codegen)                                      |
 | **Gson**                 | 老牌,但对 Kotlin 的空安全、默认值**不友好**(会绕过构造函数,非空字段可能是 null) |
-| **Jackson**              | 功能强大,Android 上相对少用                                  |
-| **Scalars**              | 处理 `String`、基本类型、`ResponseBody`                      |
-| **Protobuf / Wire**      | Protocol Buffers                                             |
+| **Jackson**              | 功能强大,Android 上相对少用                                                     |
+| **Scalars**              | 处理 `String`、基本类型、`ResponseBody`                                         |
+| **Protobuf / Wire**      | Protocol Buffers                                                                |
 
 ### 多个转换器
 

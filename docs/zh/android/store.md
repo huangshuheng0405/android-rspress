@@ -88,7 +88,7 @@ val darkModeFlow: Flow<Boolean> = context.settingsDataStore.data
 val current = context.settingsDataStore.data.first()[PrefKeys.DARK_MODE] ?: false
 ```
 
->  注意:不要用 `runBlocking` 在主线程里读 DataStore,首次读取要加载磁盘文件,会卡顿甚至 ANR。
+> 注意:不要用 `runBlocking` 在主线程里读 DataStore,首次读取要加载磁盘文件,会卡顿甚至 ANR。
 
 #### 写入
 
@@ -113,14 +113,6 @@ context.settingsDataStore.edit { it.clear() }
 ```
 
 `edit` 的 lambda 里读到的是当前最新值,所以"读取-修改-写入"这类计数操作是**线程安全**的,这是比 SharedPreferences 好的地方。
-
-
-
-
-
-
-
-
 
 ### Proto DataStore
 
@@ -188,40 +180,247 @@ suspend fun setDarkMode(enabled: Boolean) {
 }
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Room
 
-| 特性       | DataStore                        | Room                           |
-| ---------- | -------------------------------- | ------------------------------ |
-| 数据类型   | 键值对（简单类型 + JSON 字符串） | 关系型（表、行、列）           |
-| 查询能力   | 只能按 Key 读取                  | 支持 SQL 查询、排序、条件过滤  |
-| 数据量     | 少量数据（配置、Token）          | 大量数据（聊天记录、文章列表） |
-| 复杂关系   | 不支持                           | 支持多表关联                   |
-| 学习成本   | 低                               | 中等（需学 SQL + 注解）        |
-| 面试通适用 | ✅ 用户信息、搜索历史             | 不需要（数据量小）             |
+| 特性     | DataStore                        | Room                           |
+| -------- | -------------------------------- | ------------------------------ |
+| 数据类型 | 键值对（简单类型 + JSON 字符串） | 关系型（表、行、列）           |
+| 查询能力 | 只能按 Key 读取                  | 支持 SQL 查询、排序、条件过滤  |
+| 数据量   | 少量数据（配置、Token）          | 大量数据（聊天记录、文章列表） |
+| 复杂关系 | 不支持                           | 支持多表关联                   |
+| 学习成本 | 低                               | 中等（需学 SQL + 注解）        |
+| 典型场景 | 用户信息、搜索历史               | 聊天记录、文章列表、离线缓存   |
+
+`Room` 是 Jetpack 在 SQLite 之上的 **ORM（对象关系映射）** 层：把表结构写成带注解的 Kotlin 类，Room 在**编译期**生成实现并校验 SQL。字段名写错、SQL 语法错，编译就报错，而不是等到运行时崩溃。
+
+适合存结构化、需要查询/排序/过滤、有表关联、数据量大的数据：聊天记录、文章列表、离线缓存、播放历史。
+
+### 添加依赖
+
+```kotlin
+plugins {
+    id("com.google.devtools.ksp") version "2.0.21-1.0.28"
+}
+
+dependencies {
+    implementation("androidx.room:room-runtime:$room_version")
+    ksp("androidx.room:room-compiler:$room_version")
+}
+```
+
+两点要注意：
+
+- `ksp` 的版本必须和 Kotlin 版本对应（格式是 `<Kotlin 版本>-<KSP 版本>`），对不上直接编译失败。
+- 2.6.x 及以前还要额外加 `androidx.room:room-ktx` 才有协程和 Flow 支持；**2.7.0 起 ktx 已经合并进 `room-runtime`**，不用再加。
+
+### 三件套
+
+#### Entity：表结构
+
+```kotlin
+@Entity(tableName = "notes")
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val content: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+```
+
+- 类名默认就是表名，用 `tableName` 可以改。
+- 主键自增时给 `id` 一个默认值 `0`，真实 id 由 Room 插入时生成。
+- 字段用驼峰、列名用下划线时，用 `@ColumnInfo(name = ...)` 做映射。
+- 字段类型有限（基本类型、`String`、`ByteArray` 等），其他类型要写 `TypeConverter`。
+
+#### Dao：数据访问
+
+```kotlin
+@Dao
+interface NoteDao {
+
+    // 返回 Flow：表里数据一变，Flow 自动重新发射
+    @Query("SELECT * FROM notes ORDER BY created_at DESC")
+    fun observeAll(): Flow<List<NoteEntity>>
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun findById(id: Long): NoteEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(note: NoteEntity): Long      // 返回新行的 rowId
+
+    @Update
+    suspend fun update(note: NoteEntity)
+
+    @Delete
+    suspend fun delete(note: NoteEntity)
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun deleteById(id: Long)
+}
+```
+
+- `@Insert` / `@Update` / `@Delete` 是便捷注解，带条件的批量操作就用 `@Query` 自己写 SQL。
+- **写操作一律用 `suspend`**，Room 内部会切到自己的线程池，不需要你再套 `withContext(Dispatchers.IO)`。
+- 查询返回 `Flow<T>` 时是冷的：没人订阅就不查，有订阅才查，表变化后自动推送新结果。
+
+#### Database：入口
+
+```kotlin
+@Database(entities = [NoteEntity::class], version = 1, exportSchema = true)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun noteDao(): NoteDao
+
+    companion object {
+        @Volatile private var INSTANCE: AppDatabase? = null
+
+        fun get(context: Context): AppDatabase =
+            INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "app.db"
+                ).build().also { INSTANCE = it }
+            }
+    }
+}
+```
+
+`exportSchema = true` 会把表结构导出成 JSON，写 Migration 和测试时要对照它。数据库实例必须是**单例**，重复 open 同一个文件代价很高；用 Hilt 的话直接 `@Provides @Singleton` 提供，不用手写单例。
+
+### 接进 Repository / ViewModel
+
+```kotlin
+class NoteRepository(private val dao: NoteDao) {
+    val notes: Flow<List<NoteEntity>> = dao.observeAll()
+
+    suspend fun add(title: String, content: String) =
+        dao.insert(NoteEntity(title = title, content = content))
+}
+```
+
+```kotlin
+class NoteViewModel(private val repo: NoteRepository) : ViewModel() {
+    val notes = repo.notes.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+}
+```
+
+`stateIn` 把冷流变成 `StateFlow`；`WhileSubscribed(5_000)` 表示 UI 不可见 5 秒后停止收集，避免退到后台还在查库。
+
+### 表关系
+
+一对多用外键 + `@Relation`：
+
+```kotlin
+@Entity
+data class Author(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = Author::class,
+            parentColumns = ["id"],
+            childColumns = ["authorId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("authorId")]      // 外键列一定要建索引
+)
+data class Book(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val authorId: Long,
+    val title: String
+)
+
+data class AuthorWithBooks(
+    @Embedded val author: Author,
+    @Relation(parentColumn = "id", entityColumn = "authorId")
+    val books: List<Book>
+)
+```
+
+查询这个组合对象时必须加 `@Transaction`，保证两张表读到的是同一时刻的数据：
+
+```kotlin
+@Transaction
+@Query("SELECT * FROM Author")
+fun observeAuthorsWithBooks(): Flow<List<AuthorWithBooks>>
+```
+
+### TypeConverter
+
+`Date`、`List<String>`、枚举这类 Room 不认识的类型，要自己转成能存的类型：
+
+```kotlin
+class Converters {
+    @TypeConverter
+    fun fromStringList(value: List<String>): String = value.joinToString("|")
+
+    @TypeConverter
+    fun toStringList(value: String): List<String> =
+        if (value.isEmpty()) emptyList() else value.split("|")
+}
+```
+
+挂到 Database 上全局生效：
+
+```kotlin
+@Database(entities = [NoteEntity::class], version = 1)
+@TypeConverters(Converters::class)
+abstract class AppDatabase : RoomDatabase()
+```
+
+也可以用 `kotlinx.serialization` 把整个对象序列化成 JSON 存，适合字段多、结构经常变的场景。
+
+### 迁移
+
+改了表结构就要升 `version` 并提供迁移，否则运行时直接抛 `IllegalStateException`。
+
+```kotlin
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+Room.databaseBuilder(context, AppDatabase::class.java, "app.db")
+    .addMigrations(MIGRATION_1_2)
+    .build()
+```
+
+`fallbackToDestructiveMigration()` 很省事，但它会**删库重建**，只能在开发期用，上线前必须去掉。
+
+### 常见坑
+
+**1. 在主线程查询直接崩**
+
+非 `suspend`、非 `Flow` 的 Dao 方法会在调用线程同步执行，主线程调用会抛异常。统一用 `suspend` 或 `Flow`。
+
+**2. 以为要自己切 IO 线程**
+
+`suspend` 的 Dao 方法已经跑在 Room 的查询线程池里，外面再包一层 `withContext(Dispatchers.IO)` 是多余的。
+
+**3. 返回 `Flow` 却不订阅**
+
+`Flow` 是冷的，`observeAll()` 只是创建了一个流对象，没有 `collect` / `stateIn` 就不会执行任何查询。
+
+**4. 实体类里放了 Room 不认识的类型**
+
+编译期会报 `Cannot figure out how to save this field`，加 `TypeConverter` 就能解决。
+
+**5. 外键字段忘了建索引**
+
+`@ForeignKey` 的 `childColumns` 不建索引，关联查询会退化成全表扫描，数据一多非常慢。
+
+**6. 每次 `databaseBuilder` 都新建实例**
+
+同一个数据库文件开多个实例会互相看不见对方的事务，也可能直接崩。用单例或 Hilt 保证唯一。
 
 ## 存储位置
 
@@ -259,13 +458,13 @@ Android基于Linux，分为几个区域
 
 对于关系：
 
-| 方案                    | 实际文件                                                     |
-| ----------------------- | ------------------------------------------------------------ |
-| Room                    | `databases/xxx.db`(SQLite 文件)                              |
+| 方案                    | 实际文件                                                                    |
+| ----------------------- | --------------------------------------------------------------------------- |
+| Room                    | `databases/xxx.db`(SQLite 文件)                                             |
 | DataStore (Preferences) | `files/datastore/xxx.preferences_pb`(Protobuf 二进制)。注意是在 `files/` 下 |
-| DataStore (Proto)       | `files/datastore/` 下你指定的文件名                          |
-| SharedPreferences       | `shared_prefs/xxx.xml`                                       |
-| `filesDir` / `cacheDir` | `files/`、`cache/`                                           |
+| DataStore (Proto)       | `files/datastore/` 下你指定的文件名                                         |
+| SharedPreferences       | `shared_prefs/xxx.xml`                                                      |
+| `filesDir` / `cacheDir` | `files/`、`cache/`                                                          |
 
 要点:
 
@@ -287,10 +486,6 @@ Android基于Linux，分为几个区域
 ```
 
 MediaStore 写入的图片、视频就落在这里。卸载应用后**不会删除**。
-
-
-
-
 
 ## 案例
 

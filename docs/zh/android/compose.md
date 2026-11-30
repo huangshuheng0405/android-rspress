@@ -37,7 +37,7 @@ Compose会尽量只重组读取了变化状态的那些Composable。通过一种
 
 ## State
 
-如果没有状态，普通局部变量在函数每次执行时都会重新初始化，重组时值就丢了
+普通局部变量在函数每次执行时都会重新初始化，重组时值就丢了：
 
 ```kotlin
 @Composable
@@ -47,28 +47,13 @@ fun BadCounter() {
 }
 ```
 
-`remember`：**让一个值在多次重组之间被记住**
+要让值在重组之间存活，用 `remember` 包一层：
 
 ```kotlin
 var count by remember { mutableIntStateOf(0) }
 ```
 
-- `mutableIntStateOf(0)` 创建一个**可观察的 Int 状态**，初始值 0。它实现了 `MutableState<Int>`，当 `.value` 变化时，Compose 知道“有东西变了”。
-- `remember { ... }` 让这个状态对象在重组之间存活。没有 `remember`，每次重组都会创建一个新的状态对象，旧的值就丢了。
-- `by` 是 Kotlin 属性委托，让你能写 `count++` 而不是 `count.value++`。`getValue`/`setValue` 操作的是状态对象的 `.value`。
-
-`mutableStateOf` vs `mutableIntStateOf`
-
-- `mutableStateOf(0)` 返回 `MutableState<Int>`，是通用写法。
-- `mutableIntStateOf(0)` 是专门为基本类型优化的版本，避免装箱。Int、Long、Float、Double、Boolean 都有对应的专用版本。**新代码推荐用专用版本**。
-
-`remember`，只在重组之间保留，配置变更（旋转屏幕）时Activity重建，`remember`会丢，`rememberSaveable`不会
-
-```kotlin
-var count by rememberSaveable { mutableIntStateOf(0) }
-```
-
-这种只适合**少量、可序列化**的状态。大量状态或复杂对象应该放到ViewModel里
+`mutableStateOf` 和 `mutableIntStateOf` 怎么选、`rememberSaveable` 与 `remember` 的区别、状态提升、`derivedStateOf` 以及几个常见坑，都整理在 [State](./state.md) 页面。
 
 ## 布局
 
@@ -160,61 +145,7 @@ LazyColumn(
 
 ## 副作用
 
-Composable会被反复执行，所以**不能在函数体里直接做副作用**（发请求、写数据库、弹Toast、启动协程）
-
-### LaunchedEffect
-
-进入时执行一次，或key变化时重新执行
-
-```kotlin
-@Composable
-fun UserScreen(userId: String, viewModel: UserViewModel) {
-    LaunchedEffect(userId) {
-        viewModel.load(userId)   // userId 变化时重新加载
-    }
-}
-```
-
-`LaunchedEffect` 的协程和 Composable 的生命周期绑定：Composable 离开组合树时，协程自动取消。key 变化时，旧协程取消，新协程启动。
-
-### DisposableEffect
-
-需要清理的副作用
-
-```kotlin
-DisposableEffect(lifecycleOwner) {
-    val observer = LifecycleEventObserver { _, event -> ... }
-    lifecycleOwner.lifecycle.addObserver(observer)
-    onDispose {
-        lifecycleOwner.lifecycle.removeObserver(observer)
-    }
-}
-```
-
-注册监听器、打开资源这类需要成对操作的事情用它。
-
-### SideEffect
-
-每次成功重组后执行
-
-```kotlin
-SideEffect {
-    // 每次重组成功后调用，适合把 Compose 状态同步给非 Compose 系统
-}
-```
-
-### rememberCoroutineScope
-
-需要手动启动协程
-
-```kotlin
-val scope = rememberCoroutineScope()
-Button(onClick = {
-    scope.launch { /* 点击触发的协程 */ }
-}) { Text("加载") }
-```
-
-点击事件里启动协程用这个，它的生命周期和 Composable 绑定。
+`LaunchedEffect`、`DisposableEffect`、`SideEffect`、`produceState`、`snapshotFlow` 等副作用 API 已整理到 [Side Effect](./sideEffect.md) 页面。
 
 ## State Hoisting
 

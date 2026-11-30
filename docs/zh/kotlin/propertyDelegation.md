@@ -82,9 +82,9 @@ age = 18   // age: 0 -> 18
 age = 20   // age: 18 -> 20
 ```
 
-# Compose
+## Compose 里的 by
 
-Compose中的by
+`State` 对象提供了 `getValue` / `setValue` 扩展，所以可以直接用 `by` 委托，写起来像普通变量：
 
 ```kotlin
 var count by remember { mutableStateOf(0) }
@@ -99,4 +99,3 @@ count++   // 而不是 count.value++
 val count = remember { mutableStateOf(0) }
 count.value++
 ```
-
