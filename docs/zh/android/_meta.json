@@ -63,5 +63,20 @@
     "type": "file",
     "name": "state",
     "label": "State"
+  },
+  {
+    "type": "file",
+    "name": "demo",
+    "label": "Demo"
+  },
+  {
+    "type": "file",
+    "name": "gradle",
+    "label": "Gradle"
+  },
+  {
+    "type": "file",
+    "name": "androidStudio",
+    "label": "Android Studio"
   }
 ]
