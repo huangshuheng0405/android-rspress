@@ -261,7 +261,55 @@ Scalars 放前面,是为了让返回/传入 `String` 时不被 JSON 转换器套
 
 ### Kotlin Serialization
 
-注意点
+#### @Serialization
+
+```kotlin
+@Serializable
+data class User(...)
+```
+
+声明这个类需要JSON序列化和反序列化
+
+#### @SerialName
+
+假设后端返回：
+
+```kotlin
+{
+  "id": 1,
+  "username": "张三",
+  "create_time": "2026-12-03"
+}
+```
+
+后端使用下划线命名`create_time`
+
+但Kotlin通常使用驼峰命名`createTime`，就可以通过`@SerialName`映射
+
+```kotlin
+@SerialName("create_time")
+val createTime: String? = null
+```
+
+**还有一个重要的配置**
+
+Kotlinx Serialization默认不允许JSON中出现数据类没有定义的字段
+
+假设后端返回
+
+```json
+{
+  "id": 1,
+  "username": "张三",
+  "age": 20
+}
+```
+
+但User没有`age`属性，这时候解析会出异常，我们通常会开启：
+
+```kotlin
+ignoreUnknownKeys = true
+```
 
 ```kotlin
 val json = Json {

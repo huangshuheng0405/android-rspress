@@ -89,7 +89,7 @@ interface AuthApi {
 
 对应模型：
 
-```kotlin
+```kotlin title="ApiResponse.kt"
 @Serializable
 data class ApiResponse<T>(
     val code: Int,
@@ -98,23 +98,177 @@ data class ApiResponse<T>(
 )
 ```
 
-接口返回信封，由 Repository 解包：
+## 数据模型
 
-```kotlin
-@GET("notes/{id}")
-suspend fun getNote(@Path("id") id: Long): ApiResponse<NoteDto>
+```kotlin title="User.kt"
+data class User(
+    val id: Long,
+    val username: String
+)
 ```
 
-```kotlin
-suspend fun getNote(id: Long): Note? {
-    val resp = api.getNote(id)
-    return if (resp.code == 0) resp.data?.toDomain() else null
+这个类对于后端JSON中的用户对象
+
+## API接口
+
+```kotlin title="ApiService.kt"
+import retrofit2.http.GET
+
+interface ApiService {
+
+    @GET("user/info")
+    suspend fun getUserInfo(): ApiResponse<User>
+
 }
 ```
 
-为什么不直接在接口上返回 `NoteDto`？因为那样你拿不到 `code` 和 `message`，服务端返回「200 + code=1001 余额不足」时你只能看到空数据。
+假设后端地址是：`http://10.0.2.2:8080/user/info`
 
-**如果后端没有信封**（直接返回数据），就不用这层，别为了“架构感”硬套。
+那么BaseURL就是`http://10.0.2.2:8080/`
+
+:::warning
+
+注意：Android 模拟器访问你电脑本机的 localhost 服务，通常需要使用 `10.0.2.2`，不能直接使用 `localhost`。
+
+:::
+
+## 创建Retrofit实例
+
+```
+
+```
+
+## 封装请求错误
+
+### ApiError
+
+```kotlin
+sealed class ApiError {
+
+    // HTTP 错误
+    data class Http(
+        val httpCode: Int,
+        val message: String
+    ) : ApiError()
+
+    // 业务错误
+    data class Business(
+        val businessCode: Int,
+        val message: String
+    ) : ApiError()
+
+    // 网络错误
+    data class Network(
+        val message: String
+    ) : ApiError()
+
+    // 其他未知错误
+    data class Unknown(
+        val message: String
+    ) : ApiError()
+}
+```
+
+### ApiResult
+
+```kotlin
+sealed class ApiResult<out T> {
+
+    data class Success<T>(
+        val data: T?
+    ) : ApiResult<T>()
+
+    data class Failure(
+        val error: ApiError
+    ) : ApiResult<Nothing>()
+}
+```
+
+### ApiRequest
+
+```kotlin fold title="ApiRequest.kt"
+import retrofit2.HttpException
+import java.io.IOException
+
+object ApiRequest {
+
+    private const val SUCCESS_CODE = 200
+
+    suspend fun <T> execute(
+        block: suspend () -> ApiResponse<T>
+    ): ApiResult<T> {
+
+        return try {
+
+            // 1. 执行网络请求
+            val response = block()
+
+            // 2. 判断业务 code
+            if (response.code == SUCCESS_CODE) {
+
+                ApiResult.Success(response.data)
+
+            } else {
+
+                // 业务错误
+                ApiResult.Failure(
+                    ApiError.Business(
+                        businessCode = response.code,
+                        message = response.message
+                    )
+                )
+            }
+
+        } catch (e: HttpException) {
+
+            // 3. HTTP 状态码错误
+            ApiResult.Failure(
+                ApiError.Http(
+                    httpCode = e.code(),
+                    message = getHttpErrorMessage(e.code())
+                )
+            )
+
+        } catch (e: IOException) {
+
+            // 4. 网络错误
+            ApiResult.Failure(
+                ApiError.Network(
+                    message = "网络连接失败或请求超时"
+                )
+            )
+
+        } catch (e: Exception) {
+
+            // 5. 其他错误
+            ApiResult.Failure(
+                ApiError.Unknown(
+                    message = e.message ?: "未知错误"
+                )
+            )
+        }
+    }
+
+    // 根据 HTTP 状态码返回错误信息
+    private fun getHttpErrorMessage(code: Int): String {
+        return when (code) {
+            400 -> "请求参数错误"
+            401 -> "未登录或登录状态已过期"
+            403 -> "没有访问权限"
+            404 -> "请求的接口不存在"
+            408 -> "请求超时"
+            429 -> "请求过于频繁"
+            500 -> "服务器内部错误"
+            502 -> "网关错误"
+            503 -> "服务器暂时不可用"
+            504 -> "网关请求超时"
+            else -> "HTTP 请求失败：$code"
+        }
+    }
+}
+```
+
+把业务错误和HTTP错误分开处理
 
 ## 错误建模
 

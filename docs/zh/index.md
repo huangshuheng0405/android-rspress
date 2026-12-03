@@ -4,7 +4,7 @@ pageType: home
 
 hero:
   name: Esther
-  text: 
+  text:
   tagline: Android + Kotlin
   actions:
     - theme: brand
@@ -12,10 +12,7 @@ hero:
       link: /zh/guide/start/introduction
     - theme: alt
       text: GitHub
-      link: https://github.com/web-infra-dev/rspress
-    - theme: alt
-      text: Android
-      link: /zh/android/index
+      link: https://github.com/huangshuheng0405/android-rspress
   image:
     src: /rspress-icon.png
     alt: Logo

@@ -12,7 +12,7 @@ hero:
       link: /guide/start/introduction
     - theme: alt
       text: GitHub
-      link: https://github.com/web-infra-dev/rspress
+      link: https://github.com/huangshuheng0405/android-rspress
   image:
     src: /rspress-icon.png
     alt: Logo

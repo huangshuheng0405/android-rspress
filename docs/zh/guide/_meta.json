@@ -5,8 +5,8 @@
     "label": "快速开始"
   },
   {
-    "type": "dir-section-header",
-    "name": "use-mdx",
-    "label": "Markdown 与 MDX"
+    "type": "file",
+    "name": "windows",
+    "label": "Windows"
   }
 ]

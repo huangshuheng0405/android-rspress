@@ -2,7 +2,9 @@
 
 Android 项目 Sync 慢、依赖下不下来，基本是 `google()` 和 `mavenCentral()` 在境外。项目里只需要改两个文件，把源指到国内镜像。
 
-## 一、settings.gradle.kts
+## 切换镜像
+
+### settings.gradle.kts
 
 项目根目录的 `settings.gradle.kts`，仓库分成两块，**两块都要加**：
 
@@ -15,7 +17,7 @@ Android 项目 Sync 慢、依赖下不下来，基本是 `google()` 和 `mavenCe
 
 **下面带高亮的三行是新增内容，其余保持原样：**
 
-```kotlin
+```kotlin title="settings.gradle.kts"
 pluginManagement {
     repositories {
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") } // [!code highlight]
@@ -45,13 +47,13 @@ dependencyResolutionManagement {
 - **镜像必须放在 `google()` 前面**。Gradle 按顺序逐个试，命中就停；放后面等于每次还是先走境外。
 - 官方源要留着兜底。镜像同步有延迟，当天刚发布的库可能只在官方源里。
 
-## 二、gradle-wrapper.properties
+### gradle-wrapper.properties
 
 依赖走镜像了，但 **Gradle 这个程序本身**还是从 `services.gradle.org` 下载，第一次打开项目会卡在这里。
 
 `gradle/wrapper/gradle-wrapper.properties`，把 `distributionUrl` 换掉：
 
-```properties
+```properties title="gradle-wrapper.properties"
 distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip
 ```
 
@@ -62,7 +64,7 @@ distributionUrl=https\://mirrors.cloud.tencent.com/gradle/gradle-8.7-bin.zip
 
 注意冒号要写成 `\:`，这是 properties 文件的转义规则，改成普通冒号会解析失败。
 
-## 验证
+### 验证
 
 点右上角 **Sync Now**（或 `File → Sync Project with Gradle Files`）。
 
