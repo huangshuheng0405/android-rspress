@@ -129,212 +129,29 @@ Text("正文内容", style = MaterialTheme.typography.bodyLarge)
 
 `Shapes` 有 `extraSmall` / `small` / `medium` / `large` / `extraLarge` 五档，组件内部默认用对应的档位。
 
-## 常用组件
+## 组件目录
 
-### 按钮
+每个组件单独一页，主要记录常用属性：
 
-```kotlin
-Button(onClick = {}) { Text("主要操作") }
-FilledTonalButton(onClick = {}) { Text("次要操作") }      // 浅色填充
-OutlinedButton(onClick = {}) { Text("描边") }
-TextButton(onClick = {}) { Text("纯文字") }
-ElevatedButton(onClick = {}) { Text("带阴影") }
-
-IconButton(onClick = {}) {
-    Icon(Icons.Default.Favorite, contentDescription = "收藏")
-}
-
-FloatingActionButton(onClick = {}) {
-    Icon(Icons.Default.Add, contentDescription = "新增")
-}
-```
-
-层次从高到低：`Button` → `FilledTonalButton` → `OutlinedButton` → `TextButton`。一个页面里主要操作只放一个 `Button`。
-
-### 文本输入
-
-```kotlin
-var text by rememberSaveable { mutableStateOf("") }
-
-OutlinedTextField(
-    value = text,
-    onValueChange = { text = it },
-    label = { Text("用户名") },
-    placeholder = { Text("请输入手机号") },
-    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-    trailingIcon = {
-        if (text.isNotEmpty()) {
-            IconButton(onClick = { text = "" }) {
-                Icon(Icons.Default.Clear, contentDescription = "清空")
-            }
-        }
-    },
-    isError = text.length > 20,
-    supportingText = { Text(if (text.length > 20) "最多 20 个字" else "") },
-    singleLine = true,
-    modifier = Modifier.fillMaxWidth()
-)
-```
-
-`OutlinedTextField` 是描边样式，`TextField` 是填充样式，M3 里更常用前者。`isError` 配合 `supportingText` 做校验提示，比弹 Toast 友好。
-
-### 卡片与列表项
-
-```kotlin
-Card(onClick = {}) {
-    Column(Modifier.padding(16.dp)) {
-        Text("标题", style = MaterialTheme.typography.titleMedium)
-        Text("副标题", style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-ElevatedCard { ... }   // 带阴影，浮起感更强
-OutlinedCard { ... }   // 描边，适合密集列表
-```
-
-`ListItem` 适合标准的两行/三行列表：
-
-```kotlin
-ListItem(
-    headlineContent = { Text("张三") },
-    supportingContent = { Text("13800000000") },
-    leadingContent = { Icon(Icons.Default.Person, null) },
-    trailingContent = { Text("在线") }
-)
-```
-
-### 顶部栏
-
-`TopAppBar` 目前还是实验性 API，要加 `@OptIn`：
-
-```kotlin
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DetailScreen() {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("详情") },
-                navigationIcon = {
-                    IconButton(onClick = { /* 返回 */ }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { /* 分享 */ }) {
-                        Icon(Icons.Default.Share, contentDescription = "分享")
-                    }
-                }
-            )
-        }
-    ) { padding -> ... }
-}
-```
-
-变体：`CenterAlignedTopAppBar`（标题居中）、`MediumTopAppBar` / `LargeTopAppBar`（可折叠大标题）。
-
-返回箭头用 `Icons.AutoMirrored.Filled.ArrowBack`，它会跟随 RTL 语言自动翻转；老的 `Icons.Default.ArrowBack` 不会。
-
-### Scaffold
-
-页面骨架，统一处理顶栏、底栏、FAB、Snackbar 的位置和边距：
-
-```kotlin
-val snackbarHostState = remember { SnackbarHostState() }
-
-Scaffold(
-    topBar = { TopAppBar(title = { Text("首页") }) },
-    bottomBar = { NavigationBar { /* 见下 */ } },
-    floatingActionButton = {
-        FloatingActionButton(onClick = { /* 新增 */ }) {
-            Icon(Icons.Default.Add, null)
-        }
-    },
-    snackbarHost = { SnackbarHost(snackbarHostState) }
-) { innerPadding ->
-    LazyColumn(
-        contentPadding = innerPadding,      // 关键：一定要消费这个 padding
-        modifier = Modifier.fillMaxSize()
-    ) { ... }
-}
-```
-
-`innerPadding` 必须用掉，否则列表第一项会被顶栏盖住、最后一项被底栏挡住。可以给 `Modifier.padding(innerPadding)`，也可以给 `LazyColumn` 的 `contentPadding`（后者滚动时内容能延伸到栏下面，视觉更好）。
-
-### 底部导航
-
-M3 里叫 `NavigationBar`，不再是 M2 的 `BottomNavigation`：
-
-```kotlin
-NavigationBar {
-    items.forEachIndexed { index, item ->
-        NavigationBarItem(
-            selected = selectedIndex == index,
-            onClick = { selectedIndex = index },
-            icon = { Icon(item.icon, contentDescription = item.label) },
-            label = { Text(item.label) }
-        )
-    }
-}
-```
-
-一般配 `NavHost` 用，写法见 [Navigation](./navigation.md)。
-
-### 对话框
-
-```kotlin
-if (showDialog) {
-    AlertDialog(
-        onDismissRequest = { showDialog = false },
-        title = { Text("删除确认") },
-        text = { Text("删除后无法恢复，确定吗？") },
-        confirmButton = {
-            TextButton(onClick = {
-                showDialog = false
-                onConfirm()
-            }) { Text("删除") }
-        },
-        dismissButton = {
-            TextButton(onClick = { showDialog = false }) { Text("取消") }
-        }
-    )
-}
-```
-
-`onDismissRequest` 是点遮罩或按返回键时触发的，别忘了把状态置回 false。
-
-### Snackbar
-
-需要一个 `SnackbarHostState`，并且必须挂在 `Scaffold` 的 `snackbarHost` 上：
-
-```kotlin
-val snackbarHostState = remember { SnackbarHostState() }
-val scope = rememberCoroutineScope()
-
-Button(onClick = {
-    scope.launch {
-        snackbarHostState.showSnackbar(
-            message = "已保存",
-            actionLabel = "撤销",
-            duration = SnackbarDuration.Short
-        )
-    }
-})
-```
-
-`showSnackbar` 是挂起函数，会等到 Snackbar 消失才返回；返回值是用户点了 `actionLabel` 还是超时消失。
-
-### 其他常用控件
-
-| 组件                                                    | 用途       | 备注                                     |
-| ------------------------------------------------------- | ---------- | ---------------------------------------- |
-| `Switch`                                                | 开关       | 配 `rememberSaveable` 保存状态           |
-| `Checkbox`                                              | 多选       | 一组的选中状态用 `Set` 管                |
-| `RadioButton`                                           | 单选       | 一组的选中值用单个 `String`/枚举管       |
-| `Slider`                                                | 拖动条     | `valueRange` 控制范围                    |
-| `FilterChip` / `AssistChip`                             | 标签、筛选 | 常用于搜索历史、分类                     |
-| `HorizontalDivider`                                     | 分割线     | M3 里不叫 `Divider` 了                   |
-| `LinearProgressIndicator` / `CircularProgressIndicator` | 进度       | 传 `progress` 是确定进度，不传是无限循环 |
+| 组件                                      | 页面                         |
+| ----------------------------------------- | ---------------------------- |
+| 按钮 Button                               | [button](./button.md)        |
+| 图片 Image                                | [image](./image.md)          |
+| 图标 Icon                                  | [icon](./icon.md)            |
+| 文本输入 TextField                        | [textfield](./textfield.md)  |
+| 卡片与列表项 Card / ListItem              | [card](./card.md)            |
+| 顶部栏 TopAppBar                          | [topappbar](./topappbar.md)  |
+| 页面骨架 Scaffold                         | [scaffold](./scaffold.md)    |
+| 底部导航 NavigationBar                    | [navigationbar](./navigationbar.md) |
+| 对话框 AlertDialog                        | [dialog](./dialog.md)        |
+| 轻提示 Snackbar                           | [snackbar](./snackbar.md)    |
+| 开关 Switch                               | [switch](./switch.md)        |
+| 复选 Checkbox                             | [checkbox](./checkbox.md)    |
+| 单选 RadioButton                          | [radiobutton](./radiobutton.md) |
+| 滑块 Slider                               | [slider](./slider.md)        |
+| 标签 Chip                                 | [chip](./chip.md)            |
+| 分割线 Divider                            | [divider](./divider.md)      |
+| 进度条 ProgressIndicator                  | [progress](./progress.md)    |
 
 ## 常见坑
 

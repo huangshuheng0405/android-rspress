@@ -1,0 +1,27 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "basic",
+    "label": "基础命令"
+  },
+  {
+    "type": "file",
+    "name": "branch",
+    "label": "分支"
+  },
+  {
+    "type": "file",
+    "name": "undo",
+    "label": "撤销与回退"
+  },
+  {
+    "type": "file",
+    "name": "remote",
+    "label": "远程仓库"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "install",
+    "label": "安装"
+  },
+  {
+    "type": "file",
+    "name": "image",
+    "label": "镜像"
+  },
+  {
+    "type": "file",
+    "name": "container",
+    "label": "容器"
+  }
+]

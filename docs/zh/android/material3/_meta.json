@@ -1,0 +1,92 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "button",
+    "label": "Button"
+  },
+  {
+    "type": "file",
+    "name": "image",
+    "label": "Image"
+  },
+  {
+    "type": "file",
+    "name": "icon",
+    "label": "Icon"
+  },
+  {
+    "type": "file",
+    "name": "textfield",
+    "label": "TextField"
+  },
+  {
+    "type": "file",
+    "name": "card",
+    "label": "Card"
+  },
+  {
+    "type": "file",
+    "name": "topappbar",
+    "label": "TopAppBar"
+  },
+  {
+    "type": "file",
+    "name": "scaffold",
+    "label": "Scaffold"
+  },
+  {
+    "type": "file",
+    "name": "navigationbar",
+    "label": "NavigationBar"
+  },
+  {
+    "type": "file",
+    "name": "dialog",
+    "label": "AlertDialog"
+  },
+  {
+    "type": "file",
+    "name": "snackbar",
+    "label": "Snackbar"
+  },
+  {
+    "type": "file",
+    "name": "switch",
+    "label": "Switch"
+  },
+  {
+    "type": "file",
+    "name": "checkbox",
+    "label": "Checkbox"
+  },
+  {
+    "type": "file",
+    "name": "radiobutton",
+    "label": "RadioButton"
+  },
+  {
+    "type": "file",
+    "name": "slider",
+    "label": "Slider"
+  },
+  {
+    "type": "file",
+    "name": "chip",
+    "label": "Chip"
+  },
+  {
+    "type": "file",
+    "name": "divider",
+    "label": "Divider"
+  },
+  {
+    "type": "file",
+    "name": "progress",
+    "label": "ProgressIndicator"
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "setup",
+    "label": "环境搭建"
+  },
+  {
+    "type": "file",
+    "name": "widget",
+    "label": "Widget 基础"
+  }
+]
