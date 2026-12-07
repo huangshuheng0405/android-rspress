@@ -79,5 +79,10 @@
     "type": "file",
     "name": "androidStudio",
     "label": "Android Studio"
+  },
+  {
+    "type": "file",
+    "name": "ktor",
+    "label": "Ktor"
   }
 ]
