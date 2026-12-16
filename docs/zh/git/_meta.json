@@ -23,5 +23,15 @@
     "type": "file",
     "name": "remote",
     "label": "远程仓库"
+  },
+  {
+    "type": "file",
+    "name": "stash",
+    "label": "stash"
+  },
+  {
+    "type": "file",
+    "name": "cherryPick",
+    "label": "cherry-pick"
   }
 ]
