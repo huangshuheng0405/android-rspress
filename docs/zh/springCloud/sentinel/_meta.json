@@ -1,0 +1,17 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "introduce",
+    "label": "Introduce"
+  },
+  {
+    "type": "file",
+    "name": "quickStart",
+    "label": "Quick start"
+  }
+]
