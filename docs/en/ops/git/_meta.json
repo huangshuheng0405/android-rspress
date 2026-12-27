@@ -1,0 +1,37 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "basic",
+    "label": "Basic Commands"
+  },
+  {
+    "type": "file",
+    "name": "branch",
+    "label": "Branching"
+  },
+  {
+    "type": "file",
+    "name": "undo",
+    "label": "Undo & Reset"
+  },
+  {
+    "type": "file",
+    "name": "remote",
+    "label": "Remote Repositories"
+  },
+  {
+    "type": "file",
+    "name": "stash",
+    "label": "stash"
+  },
+  {
+    "type": "file",
+    "name": "cherryPick",
+    "label": "cherry-pick"
+  }
+]

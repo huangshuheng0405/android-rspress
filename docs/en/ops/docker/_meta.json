@@ -1,0 +1,22 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "install",
+    "label": "Install"
+  },
+  {
+    "type": "file",
+    "name": "image",
+    "label": "Image"
+  },
+  {
+    "type": "file",
+    "name": "container",
+    "label": "Container"
+  }
+]

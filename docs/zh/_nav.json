@@ -5,22 +5,17 @@
     "activeMatch": "/guide/"
   },
   {
-    "text": "Android",
-    "link": "/android/",
-    "activeMatch": "/android/"
+    "text": "Mobile",
+    "link": "/mobile/",
+    "activeMatch": "/mobile/"
   },
   {
-    "text": "Kotlin",
-    "link": "/kotlin/",
-    "activeMatch": "/kotlin/"
+    "text": "End",
+    "link": "/end/",
+    "activeMatch": "/end/"
   },
   {
-    "text": "Spring Cloud",
-    "link": "/springCloud/",
-    "activeMatch": "/springCloud/"
-  },
-  {
-    "text": "ops",
+    "text": "Ops",
     "link": "/ops/",
     "activeMatch": "/ops/"
   },

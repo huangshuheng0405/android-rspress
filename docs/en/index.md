@@ -1,15 +1,15 @@
 ---
-description: Rspress starter homepage with guide, MDX, search, AI, SSG, and theme customization links.
+description: Rspress starter homepage, with entry points for Guide, MDX, search, AI, SSG and theme customization.
 pageType: home
 
 hero:
-  name: My Site
-  text: A cool website!
-  tagline: This is the tagline
+  name: Esther
+  text:
+  tagline: Android + Kotlin
   actions:
     - theme: brand
       text: Quick Start
-      link: /guide/start/introduction
+      link: /en/guide/start/introduction
     - theme: alt
       text: GitHub
       link: https://github.com/huangshuheng0405/android-rspress
@@ -20,11 +20,11 @@ features:
   - title: Blazing fast build speed
     details: The core compilation module is based on the Rust front-end toolchain, providing a more ultimate development experience.
     icon: 🏃🏻‍♀️
-    link: /guide/start/introduction
+    link: /en/guide/start/introduction
   - title: Support for MDX content writing
     details: MDX is a powerful way to write content, allowing you to use React components in Markdown.
     icon: 📦
-    link: /guide/use-mdx/components
+    link: /en/guide/use-mdx/components
   - title: Built-in full-text search
     details: Automatically generates a full-text search index for you during construction, providing out-of-the-box full-text search capabilities.
     icon: 🎨
@@ -41,4 +41,3 @@ features:
     details: Through its extension mechanism, you can easily extend theme UI and build process.
     icon: 🔥
     link: https://rspress.rs/guide/basic/custom-theme
----

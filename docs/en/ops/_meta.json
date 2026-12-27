@@ -1,0 +1,17 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "dir",
+    "name": "docker",
+    "label": "Docker"
+  },
+  {
+    "type": "dir",
+    "name": "git",
+    "label": "Git"
+  }
+]

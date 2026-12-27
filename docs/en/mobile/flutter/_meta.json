@@ -1,0 +1,17 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "setup",
+    "label": "Setup"
+  },
+  {
+    "type": "file",
+    "name": "widget",
+    "label": "Widget Basics"
+  }
+]

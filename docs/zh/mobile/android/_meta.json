@@ -1,0 +1,88 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "compose",
+    "label": "Compose"
+  },
+  {
+    "type": "dir",
+    "name": "material3",
+    "label": "Material 3",
+    "collapsed": true
+  },
+  {
+    "type": "file",
+    "name": "sideEffect",
+    "label": "Side Effect"
+  },
+  {
+    "type": "file",
+    "name": "viewModel",
+    "label": "ViewModel"
+  },
+  {
+    "type": "file",
+    "name": "repository",
+    "label": "Repository"
+  },
+  {
+    "type": "file",
+    "name": "hilt",
+    "label": "Hilt"
+  },
+  {
+    "type": "file",
+    "name": "network",
+    "label": "Network"
+  },
+  {
+    "type": "file",
+    "name": "navigation",
+    "label": "Navigation"
+  },
+  {
+    "type": "file",
+    "name": "store",
+    "label": "Store"
+  },
+  {
+    "type": "file",
+    "name": "okHttp",
+    "label": "OkHttp"
+  },
+  {
+    "type": "file",
+    "name": "retrofit",
+    "label": "Retrofit"
+  },
+  {
+    "type": "file",
+    "name": "state",
+    "label": "State"
+  },
+  {
+    "type": "file",
+    "name": "demo",
+    "label": "Demo"
+  },
+  {
+    "type": "file",
+    "name": "gradle",
+    "label": "Gradle"
+  },
+  {
+    "type": "file",
+    "name": "androidStudio",
+    "label": "Android Studio"
+  },
+  {
+    "type": "file",
+    "name": "ktor",
+    "label": "Ktor"
+  }
+]

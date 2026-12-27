@@ -1,0 +1,42 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "basic",
+    "label": "Basic"
+  },
+  {
+    "type": "file",
+    "name": "flow",
+    "label": "Flow"
+  },
+  {
+    "type": "file",
+    "name": "coroutine",
+    "label": "Coroutine"
+  },
+  {
+    "type": "file",
+    "name": "coroutineScope",
+    "label": "CoroutineScope"
+  },
+  {
+    "type": "file",
+    "name": "propertyDelegation",
+    "label": "Property Delegation"
+  },
+  {
+    "type": "file",
+    "name": "oop",
+    "label": "OOP"
+  },
+  {
+    "type": "file",
+    "name": "function",
+    "label": "Function"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "dir",
+    "name": "springCloudAlibaba",
+    "label": "Spring Cloud Alibaba",
+    "collapsible": true,
+    "collapsed": false
+  }
+]

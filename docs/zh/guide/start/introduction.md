@@ -8,12 +8,12 @@ todo:
 
 - nginx ui
 
-## [Android](../../android/index.md)
+## [Android](../../mobile/android/index.md)
 
-## [Kotlin](../../kotlin/index.md)
+## [Kotlin](../../mobile/kotlin/index.md)
 
-## [Git](../../git/index.md)
+## [Git](../../ops/git/index.md)
 
-## [Flutter](../../flutter/index.md)
+## [Flutter](../../mobile/flutter/index.md)
 
-## [Nacos](../../springCloud/nacos/index.md)
+## [Nacos](../../end/springCloudAlibaba/nacos/index.md)

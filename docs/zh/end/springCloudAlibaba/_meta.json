@@ -1,0 +1,35 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "dir",
+    "name": "nacos",
+    "label": "Nacos",
+    "collapsible": true,
+    "collapsed": false
+  },
+  {
+    "type": "dir",
+    "name": "openFeign",
+    "label": "OpenFeign",
+    "collapsible": true,
+    "collapsed": false
+  },
+  {
+    "type": "dir",
+    "name": "sentinel",
+    "label": "Sentinel",
+    "collapsible": true,
+    "collapsed": false
+  },
+  {
+    "type": "dir",
+    "name": "gateway",
+    "label": "Gateway",
+    "collapsible": true,
+    "collapsed": false
+  }
+]
