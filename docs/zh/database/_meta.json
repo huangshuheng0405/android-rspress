@@ -1,0 +1,14 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "dir",
+    "name": "mysql",
+    "label": "MySQL",
+    "collapsible": true,
+    "collapsed": false
+  }
+]

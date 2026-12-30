@@ -1,0 +1,27 @@
+[
+  {
+    "type": "file",
+    "name": "index",
+    "label": "Overview"
+  },
+  {
+    "type": "file",
+    "name": "installation",
+    "label": "安装"
+  },
+  {
+    "type": "file",
+    "name": "ddl",
+    "label": "DDL"
+  },
+  {
+    "type": "file",
+    "name": "dml",
+    "label": "DML"
+  },
+  {
+    "type": "file",
+    "name": "dql",
+    "label": "DQL"
+  }
+]

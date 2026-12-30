@@ -9,27 +9,34 @@
     "name": "nacos",
     "label": "Nacos",
     "collapsible": true,
-    "collapsed": false
+    "collapsed": true
   },
   {
     "type": "dir",
     "name": "openFeign",
     "label": "OpenFeign",
     "collapsible": true,
-    "collapsed": false
+    "collapsed": true
   },
   {
     "type": "dir",
     "name": "sentinel",
     "label": "Sentinel",
     "collapsible": true,
-    "collapsed": false
+    "collapsed": true
   },
   {
     "type": "dir",
     "name": "gateway",
     "label": "Gateway",
     "collapsible": true,
-    "collapsed": false
+    "collapsed": true
+  },
+  {
+    "type": "dir",
+    "name": "seata",
+    "label": "Seata",
+    "collapsible": true,
+    "collapsed": true
   }
 ]

@@ -1,6 +1,6 @@
 ---
 title: Overview
-description: Overview of Spring Cloud Alibaba study notes: what Nacos, OpenFeign, Sentinel, and Gateway do, plus a learning path.
+description: Overview of Spring Cloud Alibaba study notes: what Nacos, OpenFeign, Sentinel, Gateway, and Seata do, plus a learning path.
 overview: true
 ---
 
@@ -17,6 +17,7 @@ Once a monolith is split into multiple microservices, a new set of problems appe
 - When one service slows down or fails, how do you stop the failure from spreading and taking down the whole system? — **Rate limiting, circuit breaking, fallback**
 - How do external requests enter through a single entry point with unified authentication and rate limiting? — **API Gateway**
 - How do services make remote calls more easily? — **Declarative calls**
+- How do you keep data consistent when one business action spans multiple services and databases? — **Distributed transactions**
 
 ## What This Series Covers
 
@@ -26,6 +27,7 @@ Once a monolith is split into multiple microservices, a new set of problems appe
 | [OpenFeign](./openFeign/index.md) | Declarative service calls | Makes HTTP calls via interfaces and annotations, with built-in load balancing, timeout, and logging support |
 | [Sentinel](./sentinel/index.md) | Traffic governance | Rate limiting, circuit breaking, fallback, and hot-parameter protection |
 | [Gateway](./gateway/index.md) | API Gateway | A unified entry point built on Spring WebFlux, handling routing, predicates, and filters |
+| [Seata](./seata/index.md) | Distributed transactions | Wraps cross-service calls in a global transaction and compensates automatically on failure |
 
 > OpenFeign and Gateway are official Spring Cloud components. They are often used together with Nacos and Sentinel in the Spring Cloud Alibaba stack, so they are organized together here.
 
@@ -35,3 +37,4 @@ Once a monolith is split into multiple microservices, a new set of problems appe
 2. **OpenFeign**: make service-to-service calls easier
 3. **Sentinel**: add rate limiting, circuit breaking, and fallback to services
 4. **Gateway**: route all external requests through a single gateway
+5. **Seata**: add global transactions to business actions that span services

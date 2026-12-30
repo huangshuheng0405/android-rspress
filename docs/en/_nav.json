@@ -20,6 +20,11 @@
     "activeMatch": "/ops/"
   },
   {
+    "text": "Database",
+    "link": "/database/",
+    "activeMatch": "/database/"
+  },
+  {
     "text": "API",
     "link": "/api/",
     "activeMatch": "/api/"
